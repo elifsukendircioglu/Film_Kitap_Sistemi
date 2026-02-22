@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Kültür Portalı v5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a; --card-bg: #1e293b; --accent-color: #f59e0b; 
+            --text-main: #f8fafc; --text-dim: #94a3b8; --border-color: #334155;
+        }
+        .light-mode {
+            --bg-color: #f8fafc; --card-bg: #ffffff; --text-main: #1e293b; 
+            --text-dim: #64748b; --accent-color: #d97706; --border-color: #e2e8f0;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 20px; transition: 0.3s; display: flex; flex-direction: column; align-items: center; }
+
+        /* Giriş Ekranı */
+        #login-screen { position: fixed; inset: 0; background: var(--bg-color); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: var(--card-bg); padding: 40px; border-radius: 20px; text-align: center; border: 1px solid var(--border-color); width: 350px; }
+
+        .main-content { display: none; width: 100%; max-width: 1000px; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 20px; }
+        
+        .form-panel {
+            background: var(--card-bg); padding: 20px; border-radius: 15px; 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; 
+            margin-bottom: 30px; border: 1px solid var(--border-color);
+        }
+
+        .kart { 
+            background: var(--card-bg); border-radius: 12px; overflow: hidden; 
+            border: 1px solid var(--border-color); transition: 0.3s; position: relative;
+        }
+        .kart:hover { transform: translateY(-5px); }
+        .progress-tag { 
+            position: absolute; top: 140px; right: 10px; 
+            background: var(--accent-color); color: #000; 
+            padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 11px;
+        }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; width: 100%; }
+        input, select, textarea { background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px; border-radius: 8px; }
+        button { background: var(--accent-color); border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .theme-btn { background: none; border: 1px solid var(--accent-color); color: var(--accent-color); cursor: pointer; border-radius: 50%; width: 40px; height: 40px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h2 style="color:var(--accent-color)">Kültür Portalı Giriş</h2>
+            <input type="text" id="username" placeholder="Kullanıcı Adınız" style="width: 90%; margin-bottom: 15px;">
+            <button onclick="login()" style="width: 100%">Arşivime Git 🚀</button>
+        </div>
+    </div>
+
+    <div class="main-content" id="main-ui">
+        <div class="header">
+            <h1 id="welcome-msg" style="font-size: 1.5rem;"></h1>
+            <div>
+                <button class="theme-btn" onclick="toggleTheme()">🌓</button>
+                <button onclick="logout()" style="background:#ef4444; color:white; margin-left:10px;">Çıkış</button>
+            </div>
+        </div>
+
+        <div class="form-panel">
+            <select id="tur">
+                <option value="Film">🎬 Film</option>
+                <option value="Dizi">📺 Dizi</option>
+                <option value="Kitap">📚 Kitap</option>
+                <option value="Makale">📄 Makale</option>
+            </select>
+            <input type="text" id="baslik" placeholder="Eser Adı">
+            <input type="text" id="yazar" placeholder="Yazar / Yönetmen">
+            <input type="text" id="ilerleme" placeholder="Neredesin? (Örn: 2. Sezon veya Sayfa 50)">
+            <input type="text" id="kapak" placeholder="Kapak Resmi URL">
+            <select id="durum">
+                <option value="Devam Ediyor">⏳ Devam Ediyor</option>
+                <option value="Bitti">✅ Bitti</option>
+            </select>
+            <div id="star-input" style="grid-column: span 2; text-align: center; font-size: 1.5rem; cursor: pointer;">
+                <span class="star" data-value="1">☆</span><span class="star" data-value="2">☆</span><span class="star" data-value="3">☆</span><span class="star" data-value="4">☆</span><span class="star" data-value="5">☆</span>
+            </div>
+            <textarea id="notlar" placeholder="Notların..." style="grid-column: span 2;"></textarea>
+            <button onclick="ekle()" style="grid-column: span 2;">Kaydet ✨</button>
+        </div>
+
+        <div class="grid" id="arsiv-grid"></div>
+    </div>
+
+    <script>
+        let currentUser = localStorage.getItem('user');
+        let secilenPuan = 0;
+
+        // Yıldız Sistemi
+        document.querySelectorAll('.star').forEach(s => {
+            s.onclick = function() {
+                secilenPuan = this.dataset.value;
+                document.querySelectorAll('.star').forEach(el => el.innerText = el.dataset.value <= secilenPuan ? '★' : '☆');
+            }
+        });
+
+        function login() {
+            const user = document.getElementById('username').value;
+            if(!user) return alert("Lütfen isim yazın!");
+            localStorage.setItem('user', user);
+            location.reload();
+        }
+
+        function logout() { localStorage.removeItem('user'); location.reload(); }
+
+        async function listele() {
+            const res = await fetch(`http://127.0.0.1:8000/arsiv/${currentUser}`);
+            const veriler = await res.json();
+            const grid = document.getElementById('arsiv-grid');
+            grid.innerHTML = veriler.map(i => `
+                <div class="kart">
+                    <img src="${i.kapak_url}" style="width:100%; height:200px; object-fit:cover;">
+                    ${i.ilerleme ? `<div class="progress-tag">📍 ${i.ilerleme}</div>` : ''}
+                    <div style="padding:15px">
+                        <small style="color:var(--accent-color)">${i.tur} • ${i.eklenme_tarihi}</small>
+                        <h3 style="margin:5px 0">${i.baslik}</h3>
+                        <p style="font-size:13px; color:var(--text-dim)">${i.yazar_yonetmen}</p>
+                        <div style="color:var(--accent-color)">${'★'.repeat(i.puan)}${'☆'.repeat(5-i.puan)}</div>
+                        <p style="font-size:12px; margin-top:10px">${i.notlar || ''}</p>
+                        <button onclick="sil(${i.id})" style="background:none; color:#ef4444; font-size:12px; padding:0;">Sil</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function ekle() {
+            const veri = {
+                kullanici_adi: currentUser,
+                tur: document.getElementById('tur').value,
+                baslik: document.getElementById('baslik').value,
+                yazar_yonetmen: document.getElementById('yazar').value,
+                puan: parseInt(secilenPuan) || 5,
+                kapak_url: document.getElementById('kapak').value || "https://via.placeholder.com/250x350",
+                notlar: document.getElementById('notlar').value,
+                durum: document.getElementById('durum').value,
+                ilerleme: document.getElementById('ilerleme').value
+            };
+            await fetch('http://127.0.0.1:8000/ekle', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(veri)
+            });
+            location.reload();
+        }
+
+        async function sil(id) {
+            if(confirm("Silinsin mi?")) {
+                await fetch(`http://127.0.0.1:8000/sil/${id}`, { method: 'DELETE' });
+                listele();
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        }
+
+        if(localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
+        
+        if(currentUser) {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-ui').style.display = 'block';
+            document.getElementById('welcome-msg').innerText = `Selam, ${currentUser} 👋`;
+            listele();
+        }
+        // ARAMA VE FİLTRELEME SİSTEMİ (PRO VERSİYON)
+function aramaVeFiltrele() {
+    const aramaTerimi = document.getElementById('search-input').value.toLowerCase();
+    const secilenTur = document.getElementById('filter-select').value;
+
+    const sonuclar = tumVeriler.filter(item => {
+        const metinUyuyor = item.baslik.toLowerCase().includes(aramaTerimi) || 
+                           item.yazar_yonetmen.toLowerCase().includes(aramaTerimi);
+        const turUyuyor = secilenTur === 'Hepsi' || item.tur === secilenTur;
+        return metinUyuyor && turUyuyor;
+    });
+
+    kartlariCiz(sonuclar);
+    istatistikGuncelle(sonuclar); // Dinamik istatistik
+}
+
+// İSTATİSTİK PANELİ
+function istatistikGuncelle(liste) {
+    const toplam = liste.length;
+    const bitti = liste.filter(i => i.durum === 'Bitti').length;
+    const devam = toplam - bitti;
+    
+    document.getElementById('stats-area').innerHTML = `
+        <div class="stat-box"><b>${toplam}</b> İçerik</div>
+        <div class="stat-box"><b>${bitti}</b> Tamamlandı</div>
+        <div class="stat-box"><b>${devam}</b> Devam Ediyor</div>
+    `;
+}
+    </script>
+</body>
+</html>
