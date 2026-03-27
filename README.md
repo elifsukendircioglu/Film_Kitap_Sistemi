@@ -13,6 +13,7 @@ Bu proje, kullanıcıların izledikleri filmleri, dizileri, okudukları kitaplar
 - **Backend:** Python (FastAPI), SQLite3
 - **Frontend:** HTML5, CSS3 (Modern Grid & Flexbox), Vanilla JavaScript (Asynchronous Fetch API)
 - **API Documentation:** Swagger UI (Otomatik dökümantasyon)
+- jhbhjlbhjlnj
 
 ## 🏗️ Nasıl Çalıştırılır?
 1. **Depoyu klonlayın:**
