@@ -12,7 +12,7 @@ Bu proje, kullanıcıların izledikleri filmleri, dizileri, okudukları kitaplar
 ## 🛠️ Teknoloji Yığını (Tech Stack)
 - **Backend:** Python (FastAPI), SQLite3
 - **Frontend:** HTML5, CSS3 (Modern Grid & Flexbox), Vanilla JavaScript (Asynchronous Fetch API)
-- **API Documentation:** Swagger UI (Otomatik dökümantasyon)
+- **API Documentation:** Swagger UI (Otomatik dökümantasyon).
 
 ## 🏗️ Nasıl Çalıştırılır?
 1. **Depoyu klonlayın:**
